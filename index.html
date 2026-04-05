@@ -1010,12 +1010,14 @@
     function showDateAlert() {
       const existing = document.getElementById('date-alert');
       if (existing) return; // Уже показывается
-      const alert = document.createElement('div');
-      alert.id = 'date-alert';
-      alert.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-[200] bg-red-500 text-white px-6 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2 animate-fade-in';
-      alert.innerHTML = '⚠️ Пожалуйста, выберите дату заезда и выезда!';
-      document.body.appendChild(alert);
-      setTimeout(() => alert.remove(), 3000);
+      const toast = document.createElement('div');
+      toast.id = 'date-alert';
+      toast.style.cssText = 'position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:9999;background:#EF4444;color:white;padding:12px 24px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,0.2);font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;transition:opacity 0.4s ease;white-space:nowrap;';
+      toast.innerHTML = '⚠️ Пожалуйста, выберите дату заезда и выезда!';
+      document.body.appendChild(toast);
+      // Через 2.5 сек — плавно гасим, через 3 сек — удаляем
+      setTimeout(() => { toast.style.opacity = '0'; }, 2500);
+      setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 3000);
     }
 
     function closeModal() {
