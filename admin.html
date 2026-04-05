@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Панель управления — Курорт Сарыагаш</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: { DEFAULT: '#2D5016', light: '#4A7C2F', dark: '#1A3009' },
+            stone: { DEFAULT: '#8B7355', light: '#C4A882', dark: '#5C4D38' },
+            cream: { DEFAULT: '#FAF7F0', dark: '#F0EBE0' }
+          },
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            body: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* PIN экран */
+    .pin-input {
+      letter-spacing: 0.5em;
+      font-size: 2rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #4A7C2F;
+      transition: all 0.2s;
+    }
+
+    .pin-dot.filled {
+      background: #4A7C2F;
+      transform: scale(1.1);
+    }
+
+    /* Sidebar */
+    .sidebar-link {
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .sidebar-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: #4A7C2F;
+      transform: scaleY(0);
+      transition: transform 0.2s;
+    }
+
+    .sidebar-link.active {
+      background: rgba(74, 124, 47, 0.12);
+      color: #2D5016;
+    }
+
+    .sidebar-link.active::before {
+      transform: scaleY(1);
+    }
+
+    /* Карточки статистики */
+    .stat-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(45, 80, 22, 0.12);
+    }
+
+    /* Табы */
+    .tab-btn {
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: #2D5016;
+      color: white;
+      box-shadow: 0 4px 12px rgba(45, 80, 22, 0.3);
+    }
+
+    /* Загрузка фото */
+    .photo-drop {
+      border: 2px dashed #C4A882;
+      transition: all 0.3s;
+    }
+
+    .photo-drop:hover,
+    .photo-drop.drag-over {
+      border-color: #4A7C2F;
+      background: rgba(74, 124, 47, 0.05);
+    }
+
+    /* Анимации */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.4s ease both;
+    }
+
+    /* Статус бейджи */
+    .badge-wait {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .badge-paid {
+      background: #DBEAFE;
+      color: #1E40AF;
+    }
+
+    .badge-in {
+      background: #D1FAE5;
+      color: #065F46;
+    }
+
+    .badge-out {
+      background: #F3F4F6;
+      color: #374151;
+    }
+
+    /* Таблица */
+    .table-row {
+      transition: background 0.15s;
+    }
+
+    .table-row:hover {
+      background: rgba(250, 247, 240, 0.8);
+    }
+
+    /* Скролл */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #C4A882;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+
+<body class="bg-cream font-body">
+
+  <!-- ==================== PIN ЭКРАН ==================== -->
+  <div id="pin-screen"
+    class="fixed inset-0 z-[999] flex items-center justify-center bg-gradient-to-br from-forest-dark via-forest to-forest-light">
+    <div class="bg-white rounded-3xl shadow-2xl p-10 w-full max-w-sm text-center fade-in">
+      <div class="w-16 h-16 bg-forest/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
+        <i data-lucide="shield-check" class="w-8 h-8 text-forest"></i>
+      </div>
+      <h1 class="font-display text-2xl font-bold text-gray-800 mb-2">Панель управления</h1>
+      <p class="text-stone text-sm mb-8">Курорт Сарыагаш</p>
+
+      <!-- PIN-точки -->
+      <div id="pin-dots" class="flex justify-center gap-4 mb-8">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+
+      <!-- Нумпад -->
+      <div class="grid grid-cols-3 gap-3">
+        <button class="numpad-btn" data-val="1">1</button>
+        <button class="numpad-btn" data-val="2">2</button>
+        <button class="numpad-btn" data-val="3">3</button>
+        <button class="numpad-btn" data-val="4">4</button>
+        <button class="numpad-btn" data-val="5">5</button>
+        <button class="numpad-btn" data-val="6">6</button>
+        <button class="numpad-btn" data-val="7">7</button>
+        <button class="numpad-btn" data-val="8">8</button>
+        <button class="numpad-btn" data-val="9">9</button>
+        <button class="numpad-btn col-span-1" data-val="clear">
+          <i data-lucide="delete" class="w-4 h-4 mx-auto"></i>
+        </button>
+        <button class="numpad-btn" data-val="0">0</button>
+        <button class="numpad-btn bg-forest text-white" data-val="enter">
+          <i data-lucide="arrow-right" class="w-4 h-4 mx-auto"></i>
+        </button>
+      </div>
+
+      <p id="pin-error" class="text-red-500 text-sm mt-4 hidden">Неверный PIN-код</p>
+    </div>
+  </div>
+
+  <style>
+    .numpad-btn {
+      padding: 14px;
+      background: #FAF7F0;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .numpad-btn:hover {
+      background: #F0EBE0;
+      transform: scale(0.97);
+    }
+
+    .numpad-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* ====== МОБИЛЬНАЯ АДАПТАЦИЯ ====== */
+    @media (max-width: 768px) {
+      /* Сайдбар скрываем на мобиле */
+      .sidebar-desktop { display: none !important; }
+      /* Нижний нав-бар появляется */
+      .mobile-nav { display: flex !important; }
+      /* Отступ под навбар */
+      .main-content { padding-bottom: 80px !important; }
+      .main-content > div { padding: 16px !important; }
+    }
+    @media (min-width: 769px) {
+      .mobile-nav { display: none !important; }
+      .sidebar-desktop { display: flex !important; }
+    }
+  </style>
+
+  <!-- ==================== ПАНЕЛЬ АДМИНИСТРАТОРА ==================== -->
+  <div id="admin-panel" class="hidden h-screen flex overflow-hidden flex-col md:flex-row">
+
+    <!-- SIDEBAR (только desktop) -->
+    <aside class="sidebar-desktop w-64 bg-white border-r border-gray-100 flex-col shadow-sm flex-shrink-0">
+      <div class="p-6 border-b border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-forest to-forest-light flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l7 7 7-7M5 21l7-7 7 7" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-display text-sm font-bold text-forest">Асем ай</div>
+            <div class="text-xs text-stone">Санаторий</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 py-4 px-3">
+        <p class="text-xs text-stone uppercase tracking-wider px-3 mb-3">Навигация</p>
+        <a href="#" class="sidebar-link active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-700 mb-1"
+          onclick="showSection('dashboard', this)">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Дашборд
+        </a>
+        <a href="#" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-700 mb-1"
+          onclick="showSection('rooms', this)">
+          <i data-lucide="bed" class="w-4 h-4"></i> Номера
+        </a>
+        <a href="#" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-700 mb-1"
+          onclick="showSection('bookings', this)">
+          <i data-lucide="calendar" class="w-4 h-4"></i> Брони
+          <span id="badge-bookings" class="ml-auto hidden bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full min-w-[20px] text-center"></span>
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-gray-100">
+        <a href="index.html" class="flex items-center gap-2 text-xs text-stone hover:text-forest transition-colors px-3 py-2">
+          <i data-lucide="globe" class="w-4 h-4"></i> Сайт клиента
+        </a>
+        <button onclick="logout()" class="flex items-center gap-2 text-xs text-red-400 hover:text-red-600 transition-colors px-3 py-2 mt-1 w-full text-left">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Выйти
+        </button>
+      </div>
+    </aside>
+
+    <!-- BOTTOM NAV (только mobile) -->
+    <nav class="mobile-nav fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-100 shadow-lg"
+         style="display:none">
+      <div class="flex">
+        <a href="#" onclick="showSection('dashboard', this)"
+           class="mobile-nav-link sidebar-link active flex-1 flex flex-col items-center gap-1 py-3 text-xs font-medium text-stone">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span>Дашборд</span>
+        </a>
+        <a href="#" onclick="showSection('rooms', this)"
+           class="mobile-nav-link sidebar-link flex-1 flex flex-col items-center gap-1 py-3 text-xs font-medium text-stone">
+          <i data-lucide="bed" class="w-5 h-5"></i>
+          <span>Номера</span>
+        </a>
+        <a href="#" onclick="showSection('bookings', this)"
+           class="mobile-nav-link sidebar-link flex-1 flex flex-col items-center gap-1 py-3 text-xs font-medium text-stone">
+          <i data-lucide="calendar" class="w-5 h-5"></i>
+          <span>Брони</span>
+        </a>
+        <a href="index.html"
+           class="flex-1 flex flex-col items-center gap-1 py-3 text-xs font-medium text-stone">
+          <i data-lucide="globe" class="w-5 h-5"></i>
+          <span>Сайт</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content flex-1 overflow-y-auto bg-cream">
+      <div class="p-8">
+
+        <!-- ========== ДАШБОРД ========== -->
+        <section id="section-dashboard" class="fade-in">
+          <div class="flex items-center justify-between mb-8">
+            <div>
+              <h2 class="font-display text-3xl font-bold text-gray-800">Дашборд</h2>
+              <p id="today-date" class="text-stone text-sm mt-1"></p>
+            </div>
+            <button onclick="loadDashboard()"
+              class="flex items-center gap-2 text-sm text-forest hover:text-forest-light transition-colors bg-white px-4 py-2 rounded-xl border border-gray-200 shadow-sm">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Обновить
+            </button>
+          </div>
+
+          <!-- Статистика -->
+          <div id="stats-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-5 mb-8">
+            <!-- Загружается динамически -->
+            <div class="skeleton h-32 rounded-2xl col-span-1"></div>
+            <div class="skeleton h-32 rounded-2xl col-span-1"></div>
+            <div class="skeleton h-32 rounded-2xl col-span-1"></div>
+            <div class="skeleton h-32 rounded-2xl col-span-1"></div>
+            <div class="skeleton h-32 rounded-2xl col-span-1"></div>
+          </div>
+
+          <!-- Утренний отчёт -->
+          <div id="morning-report" class="mb-8"></div>
+
+          <!-- Последние брони -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-4 md:p-5 border-b border-gray-100 flex items-center justify-between">
+              <h3 class="font-semibold text-gray-800">Последние брони</h3>
+              <button onclick="showSection('bookings', null)" class="text-xs text-forest hover:underline">Все брони →</button>
+            </div>
+            <div id="recent-bookings" class="divide-y divide-gray-50">
+              <div class="p-5 text-center text-stone text-sm">Загрузка...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== УПРАВЛЕНИЕ НОМЕРАМИ ========== -->
+        <section id="section-rooms" class="hidden fade-in">
+          <div class="flex items-center justify-between mb-8">
+            <div>
+              <h2 class="font-display text-3xl font-bold text-gray-800">Номера</h2>
+              <p class="text-stone text-sm mt-1">Управление номерами курорта</p>
+            </div>
+            <button onclick="openRoomModal()"
+              class="btn-primary flex items-center gap-2 text-white text-sm px-5 py-2.5 rounded-xl font-semibold">
+              <i data-lucide="plus" class="w-4 h-4"></i> Добавить номер
+            </button>
+          </div>
+
+          <!-- Табы -->
+          <div class="flex gap-2 mb-6 bg-white p-1.5 rounded-2xl shadow-sm border border-gray-100 w-fit">
+            <button class="tab-btn active text-sm px-5 py-2 rounded-xl font-medium"
+              onclick="filterRooms('all', this)">Все</button>
+            <button class="tab-btn text-sm px-5 py-2 rounded-xl font-medium text-gray-600"
+              onclick="filterRooms('free', this)">Свободные</button>
+            <button class="tab-btn text-sm px-5 py-2 rounded-xl font-medium text-gray-600"
+              onclick="filterRooms('busy', this)">Занятые</button>
+          </div>
+
+          <!-- Список номеров -->
+          <div id="rooms-admin-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div class="skeleton h-56 rounded-2xl"></div>
+            <div class="skeleton h-56 rounded-2xl"></div>
+            <div class="skeleton h-56 rounded-2xl"></div>
+          </div>
+        </section>
+
+        <!-- ========== БРОНИ ========== -->
+        <section id="section-bookings" class="hidden fade-in">
+          <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-3xl font-bold text-gray-800">Брони</h2>
+              <p class="text-stone text-sm mt-1">Управление бронированиями</p>
+            </div>
+            <!-- Поиск клиентов -->
+            <div class="relative w-full sm:w-72">
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 text-stone pointer-events-none">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+                </svg>
+              </div>
+              <input id="booking-search"
+                type="text"
+                placeholder="Имя, телефон или номер..."
+                oninput="searchBookings()"
+                class="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 transition-all"
+              />
+            </div>
+          </div>
+
+          <!-- Табы статусов -->
+          <div class="flex flex-wrap gap-2 mb-6">
+            <button class="tab-btn active text-sm px-5 py-2 rounded-xl font-medium"
+              onclick="filterBookings('all', this)">Все</button>
+            <button
+              class="tab-btn text-sm px-5 py-2 rounded-xl font-medium text-gray-600 bg-white border border-gray-200"
+              onclick="filterBookings('ожидает_предоплаты', this)">
+              🕐 Ожидают
+            </button>
+            <button
+              class="tab-btn text-sm px-5 py-2 rounded-xl font-medium text-gray-600 bg-white border border-gray-200"
+              onclick="filterBookings('бронь_предоплата', this)">
+              💳 Оплачено
+            </button>
+            <button
+              class="tab-btn text-sm px-5 py-2 rounded-xl font-medium text-gray-600 bg-white border border-gray-200"
+              onclick="filterBookings('заселен', this)">
+              🏠 Заселены
+            </button>
+            <button
+              class="tab-btn text-sm px-5 py-2 rounded-xl font-medium text-gray-600 bg-white border border-gray-200"
+              onclick="filterBookings('выехал', this)">
+              ✓ Выехали
+            </button>
+            <button
+              class="tab-btn text-sm px-5 py-2 rounded-xl font-medium text-gray-600 bg-amber-50 border border-amber-200 text-amber-700"
+              onclick="filterBookings('checkout_today', this)">
+              📅 Выезд сегодня/завтра
+            </button>
+          </div>
+
+          <!-- Таблица броней -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="bg-cream border-b border-gray-100 text-left">
+                    <th class="px-5 py-4 font-semibold text-stone text-xs uppercase tracking-wider">Номер</th>
+                    <th class="px-5 py-4 font-semibold text-stone text-xs uppercase tracking-wider">Гость</th>
+                    <th class="px-5 py-4 font-semibold text-stone text-xs uppercase tracking-wider">Телефон</th>
+                    <th class="px-5 py-4 font-semibold text-stone text-xs uppercase tracking-wider">Заезд</th>
+                    <th class="px-5 py-4 font-semibold text-stone text-xs uppercase tracking-wider">Выезд</th>
+                    <th class="px-5 py-4 font-semibold text-stone text-xs uppercase tracking-wider">Статус</th>
+                    <th class="px-5 py-4 font-semibold text-stone text-xs uppercase tracking-wider">Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="bookings-tbody">
+                  <tr>
+                    <td colspan="7" class="px-5 py-10 text-center text-stone">Загрузка...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: ДОБАВИТЬ/РЕДАКТИРОВАТЬ НОМЕР ==================== -->
+  <div id="room-modal"
+    class="fixed inset-0 z-[500] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto fade-in">
+      <div
+        class="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white rounded-t-3xl z-10">
+        <h3 id="room-modal-title" class="font-display text-xl font-bold text-gray-800">Добавить номер</h3>
+        <button onclick="closeRoomModal()"
+          class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
+          <i data-lucide="x" class="w-4 h-4 text-gray-500"></i>
+        </button>
+      </div>
+
+      <form id="room-form" onsubmit="saveRoom(event)" class="p-6 space-y-5">
+        <input type="hidden" id="room-id" />
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">Номер комнаты *</label>
+            <input id="rf-number" type="text" placeholder="101" required class="input-field" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">Кол-во комнат</label>
+            <input id="rf-rooms" type="number" min="1" value="1" class="input-field" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">Описание *</label>
+          <textarea id="rf-desc" rows="3" placeholder="Описание номера..." required
+            class="input-field resize-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">Удобства (через
+            запятую)</label>
+          <input id="rf-amenities" type="text" placeholder="Wi-Fi, Кондиционер, Телевизор, Холодильник"
+            class="input-field" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">Цена за сутки (₸)
+            *</label>
+          <input id="rf-price" type="number" min="0" placeholder="15000" required class="input-field" />
+        </div>
+
+        <!-- Загрузка фото -->
+        <div>
+          <label class="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">Фотографии</label>
+          <div id="photo-drop" class="photo-drop rounded-2xl p-8 text-center cursor-pointer"
+            onclick="document.getElementById('photo-input').click()"
+            ondragover="e => { e.preventDefault(); this.classList.add('drag-over') }"
+            ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event)">
+            <i data-lucide="image-plus" class="w-8 h-8 text-stone mx-auto mb-3"></i>
+            <p class="text-sm text-stone">Нажмите или перетащите фото сюда</p>
+            <p class="text-xs text-stone/60 mt-1">JPG, PNG до 5 МБ · Можно несколько</p>
+          </div>
+          <input type="file" id="photo-input" accept="image/*" multiple class="hidden"
+            onchange="handlePhotoSelect(event)" />
+
+          <!-- Превью фотографий -->
+          <div id="photos-preview" class="flex flex-wrap gap-3 mt-3"></div>
+
+          <!-- Уже загруженные URL -->
+          <div class="mt-3">
+            <input id="rf-photos" type="text" placeholder="Или вставьте URL фото через запятую"
+              class="input-field text-xs" />
+          </div>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeRoomModal()"
+            class="flex-1 py-3 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors">
+            Отмена
+          </button>
+          <button type="submit" id="save-room-btn"
+            class="btn-primary flex-1 py-3 rounded-xl text-white text-sm font-semibold">
+            Сохранить
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <style>
+    .btn-primary {
+      background: linear-gradient(135deg, #2D5016, #4A7C2F);
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #4A7C2F, #5CA03A);
+      box-shadow: 0 8px 24px rgba(45, 80, 22, 0.35);
+    }
+
+    .btn-primary:disabled {
+      background: #9CA3AF;
+      cursor: not-allowed;
+    }
+
+    .input-field {
+      width: 100%;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.875rem;
+      background: #FAF7F0;
+      transition: all 0.2s;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: #2D5016;
+      box-shadow: 0 0 0 3px rgba(45, 80, 22, 0.08);
+      background: white;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #e8f5e0 25%, #d4eda8 50%, #e8f5e0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -200% 0;
+      }
+
+      100% {
+        background-position: 200% 0;
+      }
+    }
+  </style>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ============================================================
+    //  КОНФИГУРАЦИЯ
+    // ============================================================
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbzYDfjKDCY2tNyuWKstIResNgyjJxAlECLUre77DmOMx_eGpzKHY_S1KWxwNe_yqv9R/exec';
+    const ADMIN_PIN = '1234';  // Дублируем на клиенте для мгновенной проверки (без запроса к серверу)
+
+    // ============================================================
+    //  PIN-КОД АУТЕНТИФИКАЦИЯ
+    // ============================================================
+    let pinBuffer = '';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      document.getElementById('today-date').textContent = formatDate(new Date());
+
+      // Настраиваем нумпад
+      document.querySelectorAll('.numpad-btn').forEach(btn => {
+        btn.addEventListener('click', () => handlePin(btn.dataset.val));
+      });
+
+      // Поддержка клавиатуры
+      document.addEventListener('keydown', e => {
+        if (document.getElementById('pin-screen').classList.contains('hidden')) return;
+        if (e.key >= '0' && e.key <= '9') handlePin(e.key);
+        else if (e.key === 'Backspace') handlePin('clear');
+        else if (e.key === 'Enter') handlePin('enter');
+      });
+    });
+
+    function handlePin(val) {
+      const errMsg = document.getElementById('pin-error');
+      errMsg.classList.add('hidden');
+
+      if (val === 'clear') {
+        pinBuffer = pinBuffer.slice(0, -1);
+      } else if (val === 'enter') {
+        verifyPin();
+        return;
+      } else if (pinBuffer.length < 4) {
+        pinBuffer += val;
+        if (pinBuffer.length === 4) {
+          setTimeout(verifyPin, 200); // небольшая задержка для анимации
+        }
+      }
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('.pin-dot');
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('filled', i < pinBuffer.length);
+      });
+    }
+
+    function verifyPin() {
+      if (pinBuffer === ADMIN_PIN) {
+        sessionStorage.setItem('admin_auth', '1');
+        document.getElementById('pin-screen').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+        document.getElementById('admin-panel').classList.add('flex');
+        lucide.createIcons();
+        loadDashboard();
+        // Сначала грузим брони, потом номера — чтобы allBookings был заполнен
+        loadBookings().then(() => loadAdminRooms());
+      } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+        // Анимация неверного пина
+        document.querySelector('.pin-input-wrapper')?.classList.add('shake');
+        pinBuffer = '';
+        updatePinDots();
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem('admin_auth');
+      pinBuffer = '';
+      updatePinDots();
+      document.getElementById('admin-panel').classList.add('hidden');
+      document.getElementById('admin-panel').classList.remove('flex');
+      document.getElementById('pin-screen').classList.remove('hidden');
+    }
+
+    // ============================================================
+    //  НАВИГАЦИЯ ПО СЕКЦИЯМ
+    // ============================================================
+    function showSection(name, linkEl) {
+      // Скрываем все секции
+      document.querySelectorAll('[id^="section-"]').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`section-${name}`).classList.remove('hidden');
+
+      // Обновляем активную ссылку в sidebar И в mobile bottom nav
+      document.querySelectorAll('.sidebar-link').forEach(l => {
+        l.classList.remove('active');
+        l.style.color = '';
+      });
+      if (linkEl) {
+        // Снимаем active у всех звеньев с таким же onclick (desktop + mobile)
+        const onclickAttr = linkEl.getAttribute('onclick');
+        document.querySelectorAll(`.sidebar-link[onclick="${onclickAttr}"]`).forEach(l => {
+          l.classList.add('active');
+        });
+      }
+
+      return false;
+    }
+
+    // ============================================================
+    //  ДАШБОРД
+    // ============================================================
+    async function loadDashboard() {
+      try {
+        const res = await fetch(`${GAS_URL}?action=getDashboard`);
+        const data = await res.json();
+        if (data.success) renderStats(data.data);
+      } catch (e) {
+        // Демо-данные
+        renderStats({ totalRooms: 12, freeRooms: 7, bookedRooms: 2, occupiedRooms: 3, checkingOut: 1 });
+      }
+
+      // Последние брони
+      loadRecentBookings();
+    }
+
+    function renderStats(stats) {
+      const cards = [
+        { label: 'Всего номеров', value: stats.totalRooms, icon: 'building-2', color: 'bg-blue-50 text-blue-600', border: 'border-blue-100' },
+        { label: 'Свободно', value: stats.freeRooms, icon: 'check-circle', color: 'bg-green-50 text-green-600', border: 'border-green-100' },
+        { label: 'Забронировано', value: stats.bookedRooms, icon: 'clock', color: 'bg-amber-50 text-amber-600', border: 'border-amber-100' },
+        { label: 'Заселены', value: stats.occupiedRooms, icon: 'users', color: 'bg-purple-50 text-purple-600', border: 'border-purple-100' },
+        { label: 'Съезжают', value: stats.checkingOut, icon: 'log-out', color: 'bg-red-50 text-red-500', border: 'border-red-100' },
+      ];
+
+      document.getElementById('stats-grid').innerHTML = cards.map(c => `
+    <div class="stat-card bg-white rounded-2xl p-5 border ${c.border} shadow-sm">
+      <div class="flex items-start justify-between mb-4">
+        <div class="w-10 h-10 ${c.color} rounded-xl flex items-center justify-center">
+          <i data-lucide="${c.icon}" class="w-5 h-5"></i>
+        </div>
+      </div>
+      <div class="font-display text-3xl font-bold text-gray-800 mb-1">${c.value}</div>
+      <div class="text-xs text-stone uppercase tracking-wide">${c.label}</div>
+    </div>
+  `).join('');
+
+      lucide.createIcons();
+    }
+
+    async function loadRecentBookings() {
+      try {
+        const res = await fetch(`${GAS_URL}?action=getBookings`);
+        const data = await res.json();
+        const bookings = (data.data || []).slice(0, 5);
+        renderRecentBookings(bookings);
+      } catch {
+        renderRecentBookings(getDemoBookings().slice(0, 5));
+      }
+      // Утренний отчёт — строим из уже загруженных allBookings
+      renderMorningReport();
+    }
+
+    function renderMorningReport() {
+      const el = document.getElementById('morning-report');
+      if (!el) return;
+
+      const now   = new Date();
+      const hour  = now.getHours();
+      const today = now.toISOString().split('T')[0];
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+      // Приветствие по времени суток
+      const greeting = hour < 6  ? '🌙 Доброй ночи' :
+                       hour < 12 ? '🌅 Доброе утро' :
+                       hour < 18 ? '☀️ Добрый день' : '🌆 Добрый вечер';
+
+      const activeStatuses = ['заселен', 'бронь_предоплата', 'ожидает_предоплаты'];
+
+      // Выезжают сегодня
+      const checkoutsToday = allBookings.filter(b =>
+        b['Статус'] === 'заселен' && b['Дата выезда'] === today
+      );
+      // Заезжают сегодня
+      const checkinsToday = allBookings.filter(b =>
+        activeStatuses.includes(b['Статус']) && b['Дата заезда'] === today
+      );
+      // Заезжают завтра
+      const checkinsTomorrow = allBookings.filter(b =>
+        activeStatuses.includes(b['Статус']) && b['Дата заезда'] === tomorrow
+      );
+      // Сейчас живут
+      const currentGuests = allBookings.filter(b => b['Статус'] === 'заселен');
+
+      // Ожидают оплаты
+      const pendingPayment = allBookings.filter(b => b['Статус'] === 'ожидает_предоплаты');
+
+      // Доход за текущий месяц (считаем по заселённым и оплаченным)
+      const monthStr = today.substring(0, 7); // YYYY-MM
+      const monthRevenue = allBookings
+        .filter(b => ['заселен','бронь_предоплата','выехал'].includes(b['Статус']) &&
+                     (b['Дата заезда'] || '').startsWith(monthStr))
+        .reduce((sum, b) => {
+          const room  = adminRooms.find(r => r.ID === b['ID номера']) || {};
+          const price = Number(room['Цена']) || 0;
+          const ci    = new Date(b['Дата заезда']);
+          const co    = new Date(b['Дата выезда']);
+          const nights = isNaN(ci) || isNaN(co) ? 0 : Math.max(0, Math.round((co - ci) / 86400000));
+          return sum + price * nights;
+        }, 0);
+
+      // Строим карточки дня
+      const dayItems = [
+        {
+          icon: '🏠', label: 'Живут сейчас', value: currentGuests.length,
+          color: 'bg-green-50 border-green-100', text: 'text-green-700',
+          detail: currentGuests.map(b => b['Имя клиента']).join(', ') || '—'
+        },
+        {
+          icon: '🚪', label: 'Выезжают сегодня', value: checkoutsToday.length,
+          color: 'bg-red-50 border-red-100', text: 'text-red-600',
+          detail: checkoutsToday.map(b => b['Имя клиента']).join(', ') || (checkoutsToday.length === 0 ? 'Никто' : '—')
+        },
+        {
+          icon: '🛎️', label: 'Заезжают сегодня', value: checkinsToday.length,
+          color: 'bg-blue-50 border-blue-100', text: 'text-blue-700',
+          detail: checkinsToday.map(b => b['Имя клиента']).join(', ') || (checkinsToday.length === 0 ? 'Никто' : '—')
+        },
+        {
+          icon: '📅', label: 'Завтра заедут', value: checkinsTomorrow.length,
+          color: 'bg-amber-50 border-amber-100', text: 'text-amber-700',
+          detail: checkinsTomorrow.map(b => b['Имя клиента']).join(', ') || (checkinsTomorrow.length === 0 ? 'Никто' : '—')
+        },
+        {
+          icon: '⏳', label: 'Ждут оплаты', value: pendingPayment.length,
+          color: 'bg-orange-50 border-orange-100', text: 'text-orange-600',
+          detail: pendingPayment.map(b => b['Имя клиента']).join(', ') || (pendingPayment.length === 0 ? 'Нет' : '—')
+        },
+        {
+          icon: '💰', label: 'Доход за месяц', value: monthRevenue.toLocaleString('ru') + ' ₸',
+          color: 'bg-forest/5 border-forest/20', text: 'text-forest',
+          detail: now.toLocaleString('ru-RU', { month: 'long', year: 'numeric' })
+        },
+      ];
+
+      el.innerHTML = `
+        <div class="bg-gradient-to-r from-forest to-forest-light rounded-2xl p-6 text-white mb-5 shadow-sm">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-lg font-semibold">${greeting}, Администратор!</span>
+            <span class="text-white/60 text-sm">${now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+          </div>
+          <p class="text-white/70 text-sm">Вот сводка на сегодня</p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+          ${dayItems.map(item => `
+            <div class="bg-white rounded-2xl border ${item.color} p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xl">${item.icon}</span>
+                <span class="font-display text-2xl font-bold ${item.text}">${item.value}</span>
+              </div>
+              <div class="text-xs font-semibold text-gray-700 mb-1">${item.label}</div>
+              <div class="text-xs text-stone truncate">${item.detail}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderRecentBookings(bookings) {
+      const cont = document.getElementById('recent-bookings');
+      if (!bookings.length) {
+        cont.innerHTML = '<div class="p-5 text-center text-stone text-sm">Броней пока нет</div>';
+        return;
+      }
+      cont.innerHTML = bookings.map(b => `
+    <div class="px-5 py-4 flex items-center justify-between hover:bg-cream transition-colors">
+      <div class="flex items-center gap-4">
+        <div class="w-9 h-9 bg-forest/10 rounded-full flex items-center justify-center text-xs font-bold text-forest">
+          ${(b['Имя клиента'] || 'Г').charAt(0).toUpperCase()}
+        </div>
+        <div>
+          <div class="text-sm font-semibold text-gray-800">${b['Имя клиента'] || '—'}</div>
+          <div class="text-xs text-stone">${b['Дата заезда']} → ${b['Дата выезда']}</div>
+        </div>
+      </div>
+      <span class="text-xs px-3 py-1 rounded-full font-medium ${getStatusBadgeClass(b['Статус'])}">
+        ${getStatusLabel(b['Статус'])}
+      </span>
+    </div>
+  `).join('');
+    }
+
+    // ============================================================
+    //  НОМЕРА — АДМИНИСТРАТОР
+    // ============================================================
+    let adminRooms = [];
+
+    async function loadAdminRooms() {
+      try {
+        // Загружаем номера БЕЗ дат — только сырые данные о номерах
+        const res  = await fetch(`${GAS_URL}?action=getRooms`);
+        const data = await res.json();
+        const rooms = data.data || [];
+
+        // Определяем занятость прямо здесь — по allBookings (любая активная бронь = занят)
+        const activeStatuses = ['заселен', 'бронь_предоплата', 'ожидает_предоплаты'];
+        adminRooms = rooms.map(room => ({
+          ...room,
+          isAvailable: !allBookings.some(b =>
+            b['ID номера'] === room['ID'] && activeStatuses.includes(b['Статус'])
+          )
+        }));
+      } catch {
+        adminRooms = getDemoRoomsAdmin();
+      }
+      renderAdminRooms(adminRooms);
+    }
+
+    function getDemoRoomsAdmin() {
+      return [
+        {
+          ID: 'd1', 'Номер': '101', 'Описание': 'Стандартный номер', 'Удобства': 'Wi-Fi, Кондиционер', 'Кол-во комнат': 1,
+          'Фото': 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400&q=80', 'Цена': 15000, isAvailable: true
+        },
+        {
+          ID: 'd2', 'Номер': '201', 'Описание': 'Полулюкс', 'Удобства': 'Wi-Fi, Балкон, Джакузи', 'Кол-во комнат': 2,
+          'Фото': 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=400&q=80', 'Цена': 25000, isAvailable: false
+        },
+      ];
+    }
+
+    function renderAdminRooms(rooms) {
+      const list = document.getElementById('rooms-admin-list');
+      if (!rooms.length) {
+        list.innerHTML = '<div class="col-span-full text-center py-16 text-stone text-sm">Номера не найдены</div>';
+        return;
+      }
+
+      // Активные статусы (ищем текущего гостя для занятого номера)
+      const activeStatuses = ['заселен', 'бронь_предоплата', 'ожидает_предоплаты'];
+
+      list.innerHTML = rooms.map(room => {
+        const photo = (room['Фото'] || '').split(',')[0].trim();
+
+        // Ищем активную бронь для этого номера
+        const activeBooking = allBookings.find(b =>
+          b['ID номера'] === room['ID'] && activeStatuses.includes(b['Статус'])
+        );
+        const guestInfo = !room.isAvailable && activeBooking
+          ? `<div class="mt-3 bg-red-50 border border-red-100 rounded-xl px-3 py-2 text-xs">
+               <div class="flex items-center gap-1.5 text-red-600 font-semibold mb-0.5">
+                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                 </svg>
+                 ${activeBooking['Имя клиента'] || '—'}
+               </div>
+               <div class="text-red-400">Выезд: ${activeBooking['Дата выезда'] || '—'} · ${activeBooking['Телефон'] || ''}</div>
+             </div>`
+          : '';
+
+        return `
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
+        <div class="relative h-40 overflow-hidden">
+          <img src="${photo || 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400&q=80'}"
+               alt="" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+          <div class="absolute top-3 right-3">
+            ${room.isAvailable
+            ? '<span class="bg-green-500 text-white text-xs px-2.5 py-1 rounded-full font-semibold">✓ Свободен</span>'
+            : '<span class="bg-red-500 text-white text-xs px-2.5 py-1 rounded-full font-semibold">● Занят</span>'
+          }
+          </div>
+          <div class="absolute bottom-3 left-3">
+            <span class="bg-white/20 backdrop-blur-md text-white text-sm font-bold px-3 py-1 rounded-full border border-white/30">
+              № ${room['Номер']}
+            </span>
+          </div>
+        </div>
+        <div class="p-4">
+          <div class="flex items-start justify-between mb-2">
+            <div>
+              <h4 class="font-semibold text-gray-800 text-sm">${room['Описание'] || ''}</h4>
+              <p class="text-xs text-stone mt-0.5">${room['Кол-во комнат']} комн. · ${room['Удобства'] || ''}</p>
+            </div>
+            <div class="text-right">
+              <div class="font-bold text-forest text-sm">${Number(room['Цена']).toLocaleString('ru')} ₸</div>
+            </div>
+          </div>
+          ${guestInfo}
+          <div class="flex gap-2 mt-4">
+            <button onclick="editRoom('${room.ID}')"
+                    class="flex-1 flex items-center justify-center gap-1.5 text-xs border border-gray-200 text-gray-600 hover:border-forest hover:text-forest rounded-xl py-2 transition-colors">
+              <i data-lucide="edit-2" class="w-3 h-3"></i> Редактировать
+            </button>
+            <button onclick="confirmDeleteRoom('${room.ID}', '${room['Номер']}')"
+                    class="flex items-center justify-center w-9 h-9 border border-red-100 text-red-400 hover:bg-red-50 rounded-xl transition-colors">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+
+    function filterRooms(type, btn) {
+      document.querySelectorAll('#section-rooms .tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('text-gray-600');
+      });
+      btn.classList.add('active');
+      btn.classList.remove('text-gray-600');
+
+      let filtered = adminRooms;
+      if (type === 'free') filtered = adminRooms.filter(r => r.isAvailable);
+      if (type === 'busy') filtered = adminRooms.filter(r => !r.isAvailable);
+      renderAdminRooms(filtered);
+    }
+
+    // ============================================================
+    //  ФОРМА ДОБАВЛЕНИЯ/РЕДАКТИРОВАНИЯ НОМЕРА
+    // ============================================================
+    let editingRoomId = null;
+    let pendingPhotoB64 = [];  // [{base64, name, mimeType}]
+
+    function openRoomModal(room = null) {
+      editingRoomId = room ? room.ID : null;
+      document.getElementById('room-modal-title').textContent = room ? 'Редактировать номер' : 'Добавить номер';
+      document.getElementById('room-id').value = room?.ID || '';
+      document.getElementById('rf-number').value = room?.['Номер'] || '';
+      document.getElementById('rf-rooms').value = room?.['Кол-во комнат'] || 1;
+      document.getElementById('rf-desc').value = room?.['Описание'] || '';
+      document.getElementById('rf-amenities').value = room?.['Удобства'] || '';
+      document.getElementById('rf-price').value = room?.['Цена'] || '';
+      document.getElementById('rf-photos').value = room?.['Фото'] || '';
+      document.getElementById('photos-preview').innerHTML = '';
+      pendingPhotoB64 = [];
+
+      const modal = document.getElementById('room-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRoomModal() {
+      document.getElementById('room-modal').classList.add('hidden');
+      document.getElementById('room-modal').classList.remove('flex');
+      document.getElementById('room-form').reset();
+      pendingPhotoB64 = [];
+      document.getElementById('photos-preview').innerHTML = '';
+    }
+
+    function editRoom(id) {
+      const room = adminRooms.find(r => r.ID === id);
+      if (room) openRoomModal(room);
+    }
+
+    async function confirmDeleteRoom(id, number) {
+      if (!confirm(`Удалить номер ${number}?`)) return;
+      try {
+        // БЕЗ Content-Type заголовка — браузер не делает CORS preflight
+        await fetch(GAS_URL, {
+          method: 'POST', mode: 'no-cors',
+          body: JSON.stringify({ action: 'deleteRoom', id })
+        });
+        adminRooms = adminRooms.filter(r => r.ID !== id);
+        renderAdminRooms(adminRooms);
+      } catch (e) {
+        alert('Ошибка удаления: ' + e.message);
+      }
+    }
+
+    // Обработка выбора фото
+    function handlePhotoSelect(e) {
+      const files = Array.from(e.target.files);
+      files.forEach(file => processPhotoFile(file));
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById('photo-drop').classList.remove('drag-over');
+      const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+      files.forEach(f => processPhotoFile(f));
+    }
+
+    function processPhotoFile(file) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const b64 = ev.target.result;
+        pendingPhotoB64.push({ base64: b64, name: file.name, mimeType: file.type });
+        addPhotoPreview(b64, file.name);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addPhotoPreview(b64, name) {
+      const prev = document.getElementById('photos-preview');
+      const wrap = document.createElement('div');
+      wrap.className = 'relative group';
+      wrap.innerHTML = `
+    <img src="${b64}" alt="${name}" class="w-20 h-20 object-cover rounded-xl border-2 border-stone/20" />
+    <button type="button" onclick="removePhoto(this, '${name}')"
+            class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">✕</button>
+  `;
+      prev.appendChild(wrap);
+    }
+
+    function removePhoto(btn, name) {
+      pendingPhotoB64 = pendingPhotoB64.filter(p => p.name !== name);
+      btn.closest('.relative').remove();
+    }
+
+    // Вспомогательная функция: POST без Content-Type (обходит CORS preflight в GAS)
+    async function gasPost(payload) {
+      // GAS принимает тело как e.postData.contents, Content-Type не нужен
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)  // НЕТ заголовка Content-Type!
+      });
+      return res.json();
+    }
+
+    // GAS GET-запрос с данными через параметр (для uploadPhoto — нужен ответ с URL)
+    async function gasGet(params) {
+      const qs = Object.entries(params)
+        .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+        .join('&');
+      const res = await fetch(`${GAS_URL}?${qs}`);
+      return res.json();
+    }
+
+    // Сохранение номера
+    async function saveRoom(e) {
+      e.preventDefault();
+      const btn = document.getElementById('save-room-btn');
+      btn.disabled = true;
+      btn.textContent = 'Сохранение...';
+
+      try {
+        // 1. Загружаем фото: передаём base64 через POST без Content-Type
+        let photoUrls = document.getElementById('rf-photos').value
+          .split(',').map(s => s.trim()).filter(Boolean);
+
+        for (const photo of pendingPhotoB64) {
+          const data = await gasPost({ action: 'uploadPhoto', ...photo });
+          if (data.success) photoUrls.push(data.url);
+        }
+
+        // 2. Данные номера
+        const roomData = {
+          ID: document.getElementById('room-id').value,
+          'Номер': document.getElementById('rf-number').value,
+          'Описание': document.getElementById('rf-desc').value,
+          'Удобства': document.getElementById('rf-amenities').value,
+          'Кол-во комнат': Number(document.getElementById('rf-rooms').value),
+          'Фото': photoUrls.join(', '),
+          'Цена': Number(document.getElementById('rf-price').value)
+        };
+
+        const action = editingRoomId ? 'updateRoom' : 'addRoom';
+        const data = await gasPost({ action, data: roomData });
+
+        if (data.success) {
+          closeRoomModal();
+          await loadAdminRooms();
+        } else {
+          alert('Ошибка: ' + (data.error || 'Неизвестная ошибка'));
+        }
+      } catch (err) {
+        alert('Ошибка сохранения: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Сохранить';
+      }
+    }
+
+    // ============================================================
+    //  БРОНИ
+    // ============================================================
+    let allBookings = [];
+
+    async function loadBookings() {
+      const tbody = document.getElementById('bookings-tbody');
+      tbody.innerHTML = '<tr><td colspan="7" class="px-5 py-10 text-center text-stone">Загрузка...</td></tr>';
+      try {
+        const res = await fetch(`${GAS_URL}?action=getBookings`);
+        const data = await res.json();
+        allBookings = data.data || [];
+      } catch {
+        allBookings = getDemoBookings();
+      }
+      renderBookings(allBookings);
+
+      // Обновляем счётчик новых заявок на иконке «Брони»
+      const pending = allBookings.filter(b => b['Статус'] === 'ожидает_предоплаты').length;
+      const badge   = document.getElementById('badge-bookings');
+      if (badge) {
+        if (pending > 0) { badge.textContent = pending; badge.classList.remove('hidden'); }
+        else { badge.classList.add('hidden'); }
+      }
+    }
+
+    function getDemoBookings() {
+      const today = new Date().toISOString().split('T')[0];
+      const tmr = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      return [
+        {
+          'ID брони': 'b1', 'ID номера': 'd1', 'Имя клиента': 'Алибек Сейткали', 'Телефон': '+77001234567',
+          'Дата заезда': today, 'Дата выезда': tmr, 'Статус': 'заселен'
+        },
+        {
+          'ID брони': 'b2', 'ID номера': 'd2', 'Имя клиента': 'Маргарита Иванова', 'Телефон': '+77009876543',
+          'Дата заезда': '2025-04-05', 'Дата выезда': '2025-04-08', 'Статус': 'бронь_предоплата'
+        },
+        {
+          'ID брони': 'b3', 'ID номера': 'd1', 'Имя клиента': 'Жанар Бекова', 'Телефон': '+77771112233',
+          'Дата заезда': '2025-04-10', 'Дата выезда': '2025-04-12', 'Статус': 'ожидает_предоплаты'
+        },
+      ];
+    }
+
+    // Текущий активный фильтр-таб (сохраняем чтобы поиск работал вместе с табом)
+    let activeBookingFilter = 'all';
+
+    function filterBookings(type, btn) {
+      document.querySelectorAll('#section-bookings .tab-btn').forEach(b => {
+        b.classList.remove('active');
+        if (!b.classList.contains('bg-amber-50')) b.classList.add('text-gray-600', 'bg-white', 'border', 'border-gray-200');
+      });
+      btn.classList.add('active');
+      btn.classList.remove('text-gray-600', 'bg-white', 'border', 'border-gray-200');
+      activeBookingFilter = type;
+      applyBookingFilters();
+    }
+
+    function searchBookings() {
+      applyBookingFilters();
+    }
+
+    // Применяет ТАБ-фильтр + поиск одновременно
+    function applyBookingFilters() {
+      const query = (document.getElementById('booking-search')?.value || '').trim().toLowerCase();
+      const today = new Date().toISOString().split('T')[0];
+      const tmr   = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+      // 1. Фильтр по статусному табу
+      let filtered = allBookings;
+      if (activeBookingFilter !== 'all') {
+        if (activeBookingFilter === 'checkout_today') {
+          filtered = allBookings.filter(b =>
+            b['Статус'] === 'заселен' &&
+            (toDateStr(b['Дата выезда']) === today || toDateStr(b['Дата выезда']) === tmr)
+          );
+        } else {
+          filtered = allBookings.filter(b => b['Статус'] === activeBookingFilter);
+        }
+      }
+
+      // 2. Поиск по имени, телефону, номеру комнаты
+      if (query) {
+        filtered = filtered.filter(b => {
+          const room = adminRooms.find(r => r.ID === b['ID номера']) || {};
+          const roomNum = String(room['Номер'] || b['ID номера'] || '').toLowerCase();
+          const name    = String(b['Имя клиента'] || '').toLowerCase();
+          const phone   = String(b['Телефон'] || '').toLowerCase();
+          return name.includes(query) || phone.includes(query) || roomNum.includes(query);
+        });
+      }
+
+      renderBookings(filtered);
+    }
+
+    function renderBookings(bookings) {
+      const tbody = document.getElementById('bookings-tbody');
+      if (!bookings.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-5 py-10 text-center text-stone text-sm">Нет записей</td></tr>';
+        return;
+      }
+
+      // Находим номер по ID
+      const getRoom = (roomId) => adminRooms.find(r => r.ID === roomId) || {};
+
+      tbody.innerHTML = bookings.map(b => {
+        const room = getRoom(b['ID номера']);
+        return `
+      <tr class="table-row border-b border-gray-50">
+        <td class="px-5 py-4 font-semibold text-gray-800 text-sm">№ ${room['Номер'] || b['ID номера']}</td>
+        <td class="px-5 py-4">
+          <div class="text-sm font-medium text-gray-800">${b['Имя клиента'] || '—'}</div>
+        </td>
+        <td class="px-5 py-4">
+          <a href="tel:${b['Телефон']}" class="text-sm text-forest hover:underline">${b['Телефон'] || '—'}</a>
+        </td>
+        <td class="px-5 py-4 text-sm text-gray-600">${b['Дата заезда'] || '—'}</td>
+        <td class="px-5 py-4 text-sm text-gray-600">${b['Дата выезда'] || '—'}</td>
+        <td class="px-5 py-4">
+          <span class="text-xs px-3 py-1.5 rounded-full font-medium ${getStatusBadgeClass(b['Статус'])}">
+            ${getStatusLabel(b['Статус'])}
+          </span>
+        </td>
+        <td class="px-5 py-4">
+          <select onchange="changeBookingStatus('${b['ID брони']}', this.value)"
+                  class="text-xs border border-gray-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:border-forest">
+            <option value="">Изменить...</option>
+            <option value="ожидает_предоплаты">⏳ Ожидает оплаты</option>
+            <option value="бронь_предоплата">💳 Оплачено</option>
+            <option value="заселен">🏠 Заселить</option>
+            <option value="выехал">✓ Выехал</option>
+          </select>
+        </td>
+      </tr>
+    `;
+      }).join('');
+    }
+
+    async function changeBookingStatus(bookingId, status) {
+      if (!status) return;
+      try {
+        // БЕЗ Content-Type — обходим CORS preflight
+        await fetch(GAS_URL, {
+          method: 'POST', mode: 'no-cors',
+          body: JSON.stringify({ action: 'updateBookingStatus', id: bookingId, status })
+        });
+        // Обновляем локально без ожидания ответа (no-cors не возвращает тело)
+        const b = allBookings.find(x => x['ID брони'] === bookingId);
+        if (b) b['Статус'] = status;
+        renderBookings(allBookings);
+        loadDashboard();
+      } catch (e) {
+        console.error('Ошибка смены статуса:', e);
+      }
+    }
+
+    // ============================================================
+    //  ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+    // ============================================================
+    function getStatusBadgeClass(status) {
+      const map = {
+        'ожидает_предоплаты': 'bg-amber-100 text-amber-700',
+        'бронь_предоплата': 'bg-blue-100 text-blue-700',
+        'заселен': 'bg-green-100 text-green-700',
+        'выехал': 'bg-gray-100 text-gray-500',
+      };
+      return map[status] || 'bg-gray-100 text-gray-500';
+    }
+
+    function getStatusLabel(status) {
+      const map = {
+        'ожидает_предоплаты': '⏳ Ожидает',
+        'бронь_предоплата': '💳 Оплачено',
+        'заселен': '🏠 Заселен',
+        'выехал': '✓ Выехал',
+      };
+      return map[status] || status;
+    }
+
+    function toDateStr(d) {
+      if (!d) return '';
+      return new Date(d).toISOString().split('T')[0];
+    }
+
+    function formatDate(d) {
+      return d.toLocaleDateString('ru-RU', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+    }
+  </script>
+</body>
+
+</html>

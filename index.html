@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Санаторий Асем ай — Оздоровление и отдых в Сарыагаше</title>
+  <meta name="description" content="Санаторий Асем ай — бронирование номеров онлайн. Лечение, оздоровление, природа Сарыагаша." />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Flatpickr Datepicker -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js" />
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <script>
+    // Tailwind custom config
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: { DEFAULT: '#2D5016', light: '#4A7C2F', dark: '#1A3009' },
+            stone: { DEFAULT: '#8B7355', light: '#C4A882', dark: '#5C4D38' },
+            cream: { DEFAULT: '#FAF7F0', dark: '#F0EBE0' },
+            sky: { DEFAULT: '#7BAFD4', light: '#A8CCE6' }
+          },
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            body: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Плавный градиент hero */
+    .hero-bg {
+      background: linear-gradient(135deg,
+          rgba(26, 48, 9, 0.85) 0%,
+          rgba(74, 124, 47, 0.7) 50%,
+          rgba(123, 175, 212, 0.5) 100%);
+    }
+
+    /* Карточка номера — анимация появления */
+    .room-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .room-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 48px rgba(45, 80, 22, 0.18);
+    }
+
+    /* Галерея слайдер */
+    .gallery-img {
+      transition: opacity 0.4s ease;
+    }
+
+    /* Кнопка с анимацией */
+    .btn-primary {
+      background: linear-gradient(135deg, #2D5016, #4A7C2F);
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #4A7C2F, #7BAFD4);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(45, 80, 22, 0.35);
+    }
+
+    .btn-primary:disabled {
+      background: #9CA3AF;
+      cursor: not-allowed;
+    }
+
+    /* Модальное окно */
+    .modal-overlay {
+      backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    /* Анимации fadeIn */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeInUp 0.6s ease both;
+    }
+
+    /* Subtle pattern overlay */
+    .pattern-overlay::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Плавный скролл */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .flatpickr-input {
+      cursor: pointer;
+    }
+
+    /* Skeleton loader */
+    .skeleton {
+      background: linear-gradient(90deg, #e8f5e0 25%, #d4eda8 50%, #e8f5e0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -200% 0;
+      }
+
+      100% {
+        background-position: 200% 0;
+      }
+    }
+
+    /* Навигация */
+    .nav-link {
+      position: relative;
+      transition: color 0.2s;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #4A7C2F;
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* Thumb gallery */
+    .thumb-btn {
+      transition: all 0.2s;
+    }
+
+    .thumb-btn.active,
+    .thumb-btn:hover {
+      opacity: 1 !important;
+      border-color: #4A7C2F !important;
+    }
+
+    /* WhatsApp кнопка */
+    .wa-btn {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 999;
+      width: 60px;
+      height: 60px;
+      background: #25D366;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(37,211,102,0.45);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .wa-btn:hover { transform: scale(1.12); box-shadow: 0 12px 32px rgba(37,211,102,0.55); }
+    .wa-btn svg { width: 30px; height: 30px; fill: white; }
+
+    /* Язык переключатель */
+    .lang-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1.5px solid #2D5016;
+      color: #2D5016;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .lang-btn:hover, .lang-btn.active { background: #2D5016; color: white; }
+
+    /* FAQ accordion */
+    .faq-item { border-bottom: 1px solid #E5E7EB; }
+    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.35s ease; }
+    .faq-answer.open { max-height: 200px; }
+    .faq-icon { transition: transform 0.3s ease; }
+    .faq-icon.open { transform: rotate(45deg); }
+
+    /* Календарь занятости */
+    .cal-day {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: default;
+    }
+    .cal-day.free   { background: #F0FDF4; color: #166534; }
+    .cal-day.booked { background: #FEE2E2; color: #991B1B; cursor: pointer; }
+    .cal-day.today  { border: 2px solid #2D5016; }
+    .cal-day.empty  { background: transparent; }
+  </style>
+</head>
+
+<body class="bg-cream font-body text-gray-800">
+
+  <!-- ==================== ШАПКА ==================== -->
+  <header class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md shadow-sm border-b border-forest/10">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3">
+        <div
+          class="w-10 h-10 rounded-full bg-gradient-to-br from-forest to-forest-light flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l7 7 7-7M5 21l7-7 7 7" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-display text-forest font-bold text-lg leading-tight">Асем ай</div>
+          <div class="text-xs text-stone tracking-wider uppercase">Санаторий</div>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-700">
+        <a href="#rooms" class="nav-link hover:text-forest" data-i18n="nav_rooms">Номера</a>
+        <a href="#calendar" class="nav-link hover:text-forest" data-i18n="nav_calendar">Календарь</a>
+        <a href="#faq" class="nav-link hover:text-forest" data-i18n="nav_faq">FAQ</a>
+        <a href="#contacts" class="nav-link hover:text-forest" data-i18n="nav_contacts">Контакты</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <!-- Переключатель языков -->
+        <div class="flex gap-1">
+          <button id="lang-ru" class="lang-btn active" onclick="setLang('ru')">RU</button>
+          <button id="lang-kz" class="lang-btn" onclick="setLang('kz')">ҚАЗ</button>
+        </div>
+        <a href="admin.html"
+          class="hidden md:inline-flex items-center gap-2 text-xs text-stone hover:text-forest transition-colors">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO ==================== -->
+  <section class="relative min-h-screen flex items-center justify-center overflow-hidden pattern-overlay">
+    <!-- Фоновое изображение -->
+    <div class="absolute inset-0 z-0">
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1800&q=80" alt="Горы Казахстана"
+        class="w-full h-full object-cover" />
+      <div class="hero-bg absolute inset-0"></div>
+    </div>
+
+    <div class="relative z-10 text-center text-white px-6 max-w-4xl mx-auto animate-fade-in">
+      <p class="text-sm tracking-[0.3em] uppercase text-green-200 mb-4 font-medium">Добро пожаловать в</p>
+      <h1 class="font-display text-6xl md:text-7xl font-bold mb-6 leading-tight">
+        Санаторий<br /><span class="text-green-300">Асем ай</span>
+      </h1>
+      <p class="text-xl text-white/80 mb-10 max-w-2xl mx-auto leading-relaxed">
+        Оздоровление, лечение и отдых в Сарыагаше. Чистый воздух, профессиональный медицинский персонал и уютные номера для незабываемого отдыха.
+      </p>
+
+      <!-- Блок выбора дат прямо в hero -->
+      <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 max-w-2xl mx-auto">
+        <p class="text-sm text-white/70 mb-4 uppercase tracking-widest">Выберите даты</p>
+        <div class="flex flex-col sm:flex-row gap-4">
+          <div class="flex-1 relative">
+            <label class="block text-xs text-white/60 mb-1 text-left">Заезд</label>
+            <input id="hero-checkin" type="text" placeholder="Дата заезда"
+              class="w-full bg-white/20 border border-white/30 text-white placeholder-white/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-green-300 focus:bg-white/30 transition-all cursor-pointer"
+              readonly />
+          </div>
+          <div class="flex-1 relative">
+            <label class="block text-xs text-white/60 mb-1 text-left">Выезд</label>
+            <input id="hero-checkout" type="text" placeholder="Дата выезда"
+              class="w-full bg-white/20 border border-white/30 text-white placeholder-white/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-green-300 focus:bg-white/30 transition-all cursor-pointer"
+              readonly />
+          </div>
+          <div class="flex items-end">
+            <button onclick="searchRooms()"
+              class="btn-primary text-white px-8 py-3 rounded-xl font-semibold text-sm whitespace-nowrap">
+              Найти номера
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-8 mt-10 text-white/70 text-sm">
+        <div class="flex items-center gap-2"><i data-lucide="mountain" class="w-4 h-4 text-green-300"></i> Природа</div>
+        <div class="flex items-center gap-2"><i data-lucide="wifi" class="w-4 h-4 text-green-300"></i> Wi-Fi</div>
+        <div class="flex items-center gap-2"><i data-lucide="utensils" class="w-4 h-4 text-green-300"></i> Питание</div>
+        <div class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-green-300"></i>
+          Безопасность</div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce text-white/50">
+      <i data-lucide="chevron-down" class="w-6 h-6"></i>
+    </div>
+  </section>
+
+  <!-- ==================== О НАС ==================== -->
+  <section id="about" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid md:grid-cols-2 gap-16 items-center">
+        <div>
+          <p class="text-forest font-semibold text-sm tracking-widest uppercase mb-3">О санатории</p>
+          <h2 class="font-display text-4xl text-gray-800 font-bold mb-6 leading-tight">
+            Здоровье и комфорт<br />в сердце Казахстана
+          </h2>
+          <p class="text-gray-500 leading-relaxed mb-6">
+            Санаторий Асем ай расположен в живописном Сарыагаше. Профессиональное медицинское оборудование,
+            чистый воздух и уютные номера — всё для полноценного оздоровления всей семьёй.
+          </p>
+          <div class="grid grid-cols-3 gap-6 mt-8">
+            <div class="text-center p-4 rounded-2xl bg-cream">
+              <div class="font-display text-3xl font-bold text-forest mb-1">20+</div>
+              <div class="text-xs text-stone">Номеров</div>
+            </div>
+            <div class="text-center p-4 rounded-2xl bg-cream">
+              <div class="font-display text-3xl font-bold text-forest mb-1">15+</div>
+              <div class="text-xs text-stone">Лет работы</div>
+            </div>
+            <div class="text-center p-4 rounded-2xl bg-cream">
+              <div class="font-display text-3xl font-bold text-forest mb-1">♥</div>
+              <div class="text-xs text-stone">Здоровья</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <img src="https://images.unsplash.com/photo-1540541338287-41700207dee6?w=400&q=80" alt="Отдых у природы"
+            class="rounded-2xl w-full h-48 object-cover shadow-lg" />
+          <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=400&q=80" alt="Уютный номер"
+            class="rounded-2xl w-full h-48 object-cover shadow-lg mt-8" />
+          <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&q=80" alt="Территория курорта"
+            class="rounded-2xl w-full h-48 object-cover shadow-lg -mt-4" />
+          <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=400&q=80" alt="Горный воздух"
+            class="rounded-2xl w-full h-48 object-cover shadow-lg mt-4" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== НОМЕРА ==================== -->
+  <section id="rooms" class="py-20 bg-cream">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-12">
+        <p class="text-forest font-semibold text-sm tracking-widest uppercase mb-3">Наши номера</p>
+        <h2 class="font-display text-4xl text-gray-800 font-bold mb-4">Выберите свой идеальный номер</h2>
+        <p class="text-gray-500 max-w-xl mx-auto">Каждый номер оборудован всем необходимым для комфортного отдыха</p>
+      </div>
+
+      <!-- Фильтр дат (повторяется для удобства) -->
+      <div
+        class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-10 flex flex-col sm:flex-row gap-4 items-end">
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">Дата заезда</label>
+          <input id="rooms-checkin" type="text" placeholder="Выберите дату"
+            class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 transition-all cursor-pointer bg-cream"
+            readonly />
+        </div>
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">Дата выезда</label>
+          <input id="rooms-checkout" type="text" placeholder="Выберите дату"
+            class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 transition-all cursor-pointer bg-cream"
+            readonly />
+        </div>
+        <button onclick="searchRooms()" class="btn-primary text-white px-8 py-3 rounded-xl font-semibold text-sm">
+          Проверить доступность
+        </button>
+        <button onclick="clearDates()" class="text-stone hover:text-forest transition-colors text-sm px-4 py-3">
+          Сбросить
+        </button>
+      </div>
+
+      <!-- Grid карточек номеров -->
+      <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Скелетон-лоадер -->
+        <div class="skeleton h-96 rounded-2xl"></div>
+        <div class="skeleton h-96 rounded-2xl"></div>
+        <div class="skeleton h-96 rounded-2xl"></div>
+      </div>
+
+      <!-- Пустое состояние -->
+      <div id="no-rooms" class="hidden text-center py-20">
+        <div class="w-20 h-20 bg-forest/10 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="search-x" class="w-8 h-8 text-forest"></i>
+        </div>
+        <h3 class="font-display text-xl text-gray-600 mb-2">Номера не найдены</h3>
+        <p class="text-gray-400 text-sm">Попробуйте выбрать другие даты</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== КАЛЕНДАРЬ ЗАНЯТОСТИ ==================== -->
+  <section id="calendar" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-12">
+        <p class="text-forest font-semibold text-sm tracking-widest uppercase mb-3" data-i18n="cal_label">Занятость</p>
+        <h2 class="font-display text-4xl text-gray-800 font-bold mb-4" data-i18n="cal_title">Календарь доступности</h2>
+        <p class="text-gray-500 max-w-xl mx-auto" data-i18n="cal_desc">Зелёный — свободно, красный — занято</p>
+      </div>
+
+      <!-- Навигация месяца -->
+      <div class="flex items-center justify-center gap-6 mb-8">
+        <button onclick="calPrev()" class="w-10 h-10 rounded-full bg-cream hover:bg-forest/10 flex items-center justify-center transition-colors">
+          <i data-lucide="chevron-left" class="w-5 h-5 text-forest"></i>
+        </button>
+        <h3 id="cal-month-title" class="font-display text-xl font-bold text-gray-800 min-w-[200px] text-center"></h3>
+        <button onclick="calNext()" class="w-10 h-10 rounded-full bg-cream hover:bg-forest/10 flex items-center justify-center transition-colors">
+          <i data-lucide="chevron-right" class="w-5 h-5 text-forest"></i>
+        </button>
+      </div>
+
+      <!-- Выбор номера -->
+      <div id="cal-room-tabs" class="flex flex-wrap gap-2 justify-center mb-8"></div>
+
+      <!-- Сетка календаря -->
+      <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 max-w-2xl mx-auto">
+        <div class="grid grid-cols-7 gap-1 mb-2">
+          <div class="cal-day font-semibold text-stone text-center" style="width:auto">Пн</div>
+          <div class="cal-day font-semibold text-stone text-center" style="width:auto">Вт</div>
+          <div class="cal-day font-semibold text-stone text-center" style="width:auto">Ср</div>
+          <div class="cal-day font-semibold text-stone text-center" style="width:auto">Чт</div>
+          <div class="cal-day font-semibold text-stone text-center" style="width:auto">Пт</div>
+          <div class="cal-day font-semibold text-stone text-center" style="width:auto">Сб</div>
+          <div class="cal-day font-semibold text-stone text-center" style="width:auto">Вс</div>
+        </div>
+        <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
+        <div class="flex gap-6 mt-4 justify-center text-xs text-stone">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-green-100 inline-block"></span> <span data-i18n="cal_free">Свободно</span></span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-100 inline-block"></span> <span data-i18n="cal_busy">Занято</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FAQ ==================== -->
+  <section id="faq" class="py-20 bg-cream">
+    <div class="max-w-3xl mx-auto px-6">
+      <div class="text-center mb-12">
+        <p class="text-forest font-semibold text-sm tracking-widest uppercase mb-3">FAQ</p>
+        <h2 class="font-display text-4xl text-gray-800 font-bold mb-4" data-i18n="faq_title">Частые вопросы</h2>
+      </div>
+      <div id="faq-list" class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden divide-y divide-gray-100"></div>
+    </div>
+  </section>
+
+  <!-- ==================== КОНТАКТЫ ==================== -->
+  <section id="contacts" class="py-20 bg-forest text-white relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10" style="background-image: url('data:image/svg+xml,<svg xmlns=\"
+      http://www.w3.org/2000/svg\" width=\"100\" height=\"100\">
+      <circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"none\" stroke=\"white\" stroke-width=\"0.5\" /></svg>');
+      background-size: 80px;">
+    </div>
+    <div class="max-w-7xl mx-auto px-6 relative">
+      <div class="grid md:grid-cols-3 gap-12">
+        <div class="md:col-span-2">
+          <p class="text-green-300 text-sm font-semibold tracking-widest uppercase mb-3">Связаться с нами</p>
+          <h2 class="font-display text-4xl font-bold mb-6">Готовы начать оздоровление?</h2>
+          <p class="text-white/70 mb-8 leading-relaxed max-w-lg">
+            Забронируйте номер онлайн или свяжитесь с нами напрямую. Мы всегда рады помочь вам выбрать наилучший курс оздоровления.
+          </p>
+          <div class="flex flex-col gap-4">
+            <a href="tel:+77001234567"
+              class="flex items-center gap-3 text-white/80 hover:text-white transition-colors group">
+              <div
+                class="w-10 h-10 bg-white/10 group-hover:bg-white/20 rounded-xl flex items-center justify-center transition-colors">
+                <i data-lucide="phone" class="w-4 h-4"></i>
+              </div>
+              +7 778 373 74 69
+            </a>
+            <a href="https://wa.me/77783737469" target="_blank"
+              class="flex items-center gap-3 text-white/80 hover:text-white transition-colors group">
+              <div
+                class="w-10 h-10 bg-white/10 group-hover:bg-green-600 rounded-xl flex items-center justify-center transition-colors">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+              </div>
+              WhatsApp
+            </a>
+          </div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
+          <div class="flex items-center gap-3 mb-6">
+            <i data-lucide="map-pin" class="w-5 h-5 text-green-300"></i>
+            <span class="font-semibold">Как нас найти</span>
+          </div>
+          <p class="text-white/70 text-sm leading-relaxed">
+            Казахстан, Южно-Казахстанская область,<br />
+            г. Сарыагаш, ТОО Санаторий Асем ай
+          </p>
+          <div class="mt-6 pt-6 border-t border-white/20">
+            <p class="text-xs text-white/40 uppercase tracking-wider mb-3">Режим работы</p>
+            <p class="text-white/70 text-sm">Круглосуточно, 365 дней в году</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-forest-dark text-white/50 text-center py-6 text-sm">
+    <p>© 2025 ТОО Санаторий Асем ай. Все права защищены.</p>
+  </footer>
+
+  <!-- ==================== WhatsApp ПЛАВАЮЩАЯ КНОПКА ==================== -->
+  <a id="wa-float" href="https://wa.me/77783737469" target="_blank" class="wa-btn" title="WhatsApp">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+    </svg>
+  </a>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО БРОНИ ==================== -->
+  <div id="booking-modal" class="fixed inset-0 z-[100] hidden items-center justify-center modal-overlay p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 relative animate-fade-in">
+      <button onclick="closeModal()"
+        class="absolute top-5 right-5 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
+        <i data-lucide="x" class="w-4 h-4 text-gray-500"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 bg-forest/10 rounded-2xl flex items-center justify-center">
+          <i data-lucide="calendar-check" class="w-6 h-6 text-forest"></i>
+        </div>
+        <div>
+          <h3 class="font-display text-xl text-gray-800 font-bold">Бронирование</h3>
+          <p id="modal-room-info" class="text-sm text-stone"></p>
+        </div>
+      </div>
+
+      <!-- Информация о бронировании -->
+      <div class="bg-cream rounded-2xl p-4 mb-6 text-sm">
+        <div class="flex justify-between mb-2">
+          <span class="text-stone">Заезд:</span>
+          <span id="modal-checkin" class="font-semibold text-gray-700"></span>
+        </div>
+        <div class="flex justify-between mb-2">
+          <span class="text-stone">Выезд:</span>
+          <span id="modal-checkout" class="font-semibold text-gray-700"></span>
+        </div>
+        <div class="flex justify-between border-t border-stone/20 pt-2 mt-2">
+          <span class="text-stone">Итого:</span>
+          <span id="modal-total" class="font-bold text-forest text-base"></span>
+        </div>
+      </div>
+
+      <form id="booking-form" onsubmit="submitBooking(event)">
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">Ваше имя *</label>
+          <input id="guest-name" type="text" placeholder="Иван Иванов" required
+            class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 transition-all bg-cream" />
+        </div>
+        <div class="mb-6">
+          <label class="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">Телефон *</label>
+          <input id="guest-phone" type="tel" placeholder="+7 700 000-00-00" required
+            class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 transition-all bg-cream" />
+        </div>
+
+        <!-- Важное замечание -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-6 text-xs text-amber-700 flex gap-2">
+          <i data-lucide="info" class="w-4 h-4 flex-shrink-0 mt-0.5"></i>
+          <span>После отправки заявки вы будете перенаправлены в WhatsApp для подтверждения и оплаты брони.</span>
+        </div>
+
+        <button type="submit" id="submit-btn"
+          class="btn-primary w-full text-white py-4 rounded-xl font-semibold text-base">
+          Отправить заявку
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ГАЛЕРЕЯ ==================== -->
+  <div id="gallery-modal" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/90 p-4">
+    <img id="gallery-full-img" src="" alt="" class="max-w-full max-h-full rounded-2xl object-contain" />
+    <button onclick="closeGallery()"
+      class="absolute top-4 right-4 w-10 h-10 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-colors">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ============================================================
+    //  КОНФИГУРАЦИЯ
+    // ============================================================
+
+    // ⚠️ ЗАМЕНИТЕ на URL вашего задеплоенного Google Apps Script
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbzYDfjKDCY2tNyuWKstIResNgyjJxAlECLUre77DmOMx_eGpzKHY_S1KWxwNe_yqv9R/exec';
+
+    // WhatsApp номер курорта (без + и пробелов)
+    const WHATSAPP_NUMBER = '77783737469';
+
+    // ============================================================
+    //  ГЛОБАЛЬНОЕ СОСТОЯНИЕ
+    // ============================================================
+    let allRooms = [];    // все номера
+    let selectedRoom = null;  // выбранный номер для брони
+    let checkInDate = null;
+    let checkOutDate = null;
+
+    // ============================================================
+    //  ИНИЦИАЛИЗАЦИЯ DATEPICKER'ОВ
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Иконки Lucide
+      lucide.createIcons();
+
+      const today = new Date();
+
+      // Конфиг для обоих пикеров
+      const commonConfig = {
+        locale: 'ru',
+        dateFormat: 'Y-m-d',
+        minDate: 'today',
+        disableMobile: true,
+        onChange: (dates, dateStr, instance) => {
+          if (instance.element.id.includes('checkin')) {
+            checkInDate = dateStr;
+            // Синхронизируем оба пикера
+            if (document.getElementById('hero-checkin').value !== dateStr)
+              heroCheckin.setDate(dateStr, false);
+            if (document.getElementById('rooms-checkin').value !== dateStr)
+              roomsCheckin.setDate(dateStr, false);
+            // Минимальная дата выезда = дата заезда + 1
+            const nextDay = new Date(dates[0]);
+            nextDay.setDate(nextDay.getDate() + 1);
+            heroCheckout.set('minDate', nextDay);
+            roomsCheckout.set('minDate', nextDay);
+          } else {
+            checkOutDate = dateStr;
+            if (document.getElementById('hero-checkout').value !== dateStr)
+              heroCheckout.setDate(dateStr, false);
+            if (document.getElementById('rooms-checkout').value !== dateStr)
+              roomsCheckout.setDate(dateStr, false);
+          }
+        }
+      };
+
+      const heroCheckin = flatpickr('#hero-checkin', { ...commonConfig });
+      const heroCheckout = flatpickr('#hero-checkout', { ...commonConfig });
+      const roomsCheckin = flatpickr('#rooms-checkin', { ...commonConfig });
+      const roomsCheckout = flatpickr('#rooms-checkout', { ...commonConfig });
+
+      // Загружаем все номера при старте (без фильтрации)
+      loadRooms();
+    });
+
+    // ============================================================
+    //  ЗАГРУЗКА НОМЕРОВ С СЕРВЕРА
+    // ============================================================
+    async function loadRooms(checkin = null, checkout = null) {
+      const grid = document.getElementById('rooms-grid');
+      const noRoom = document.getElementById('no-rooms');
+
+      // Показываем скелетон
+      grid.innerHTML = `
+    <div class="skeleton h-96 rounded-2xl"></div>
+    <div class="skeleton h-96 rounded-2xl"></div>
+    <div class="skeleton h-96 rounded-2xl"></div>
+  `;
+      noRoom.classList.add('hidden');
+
+      try {
+        let url = `${GAS_URL}?action=getRooms`;
+        if (checkin && checkout) url += `&checkIn=${checkin}&checkOut=${checkout}`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (!data.success) throw new Error(data.error || 'Ошибка загрузки');
+
+        allRooms = data.data;
+        renderRooms(allRooms);
+      } catch (err) {
+        console.error('Ошибка загрузки номеров:', err);
+        // В демо-режиме (без GAS URL) показываем sample данные
+        renderRooms(getDemoRooms());
+      }
+    }
+
+    /**
+     * Демо-данные для работы без подключения к GAS
+     */
+    function getDemoRooms() {
+      return [
+        {
+          ID: 'demo1',
+          'Номер': '101',
+          'Описание': 'Уютный стандартный номер с видом на горы. Идеально подходит для пар или одиночного путешественника.',
+          'Удобства': 'Wi-Fi, Кондиционер, Телевизор, Холодильник',
+          'Кол-во комнат': 1,
+          'Фото': 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&q=80,https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=600&q=80',
+          'Цена': 15000,
+          isAvailable: true
+        },
+        {
+          ID: 'demo2',
+          'Номер': '201',
+          'Описание': 'Просторный полулюкс с гостиной зоной и панорамным видом. Отличный выбор для небольших семей.',
+          'Удобства': 'Wi-Fi, Кондиционер, Телевизор, Холодильник, Балкон, Джакузи',
+          'Кол-во комнат': 2,
+          'Фото': 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600&q=80,https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&q=80',
+          'Цена': 25000,
+          isAvailable: true
+        },
+        {
+          ID: 'demo3',
+          'Номер': '301',
+          'Описание': 'Роскошный люкс с отдельными спальней и гостиной, камином и террасой с горными пейзажами.',
+          'Удобства': 'Wi-Fi, Кондиционер, Smart TV, Мини-бар, Сейф, Камин, Терраса',
+          'Кол-во комнат': 3,
+          'Фото': 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600&q=80',
+          'Цена': 45000,
+          isAvailable: false
+        }
+      ];
+    }
+
+    // ============================================================
+    //  РЕНДЕР КАРТОЧЕК НОМЕРОВ
+    // ============================================================
+    function renderRooms(rooms) {
+      const grid = document.getElementById('rooms-grid');
+      const noRoom = document.getElementById('no-rooms');
+
+      if (!rooms || rooms.length === 0) {
+        grid.innerHTML = '';
+        noRoom.classList.remove('hidden');
+        return;
+      }
+
+      noRoom.classList.add('hidden');
+      grid.innerHTML = rooms.map(room => buildRoomCard(room)).join('');
+      lucide.createIcons(); // Перерисовываем иконки после вставки HTML
+    }
+
+    /**
+     * Создаёт HTML-карточку для одного номера.
+     */
+    function buildRoomCard(room) {
+      const photos = (room['Фото'] || '').split(',').map(s => s.trim()).filter(Boolean);
+      const mainPhoto = photos[0] || 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&q=80';
+      const amenities = (room['Удобства'] || '').split(',').map(s => s.trim()).filter(Boolean);
+      const price = Number(room['Цена']) || 0;
+      const nights = getNights();
+      const total = nights > 0 ? price * nights : price;
+
+      const amenityIcons = {
+        'Wi-Fi': 'wifi',
+        'Кондиционер': 'wind',
+        'Телевизор': 'tv',
+        'Холодильник': 'box',
+        'Балкон': 'layout',
+        'Джакузи': 'droplets',
+        'Камин': 'flame',
+        'Мини-бар': 'glass-water',
+        'Терраса': 'sun',
+        'Smart TV': 'monitor',
+        'Сейф': 'lock',
+      };
+
+      const thumbs = photos.slice(0, 4).map((p, i) =>
+        `<button class="thumb-btn w-12 h-12 rounded-lg overflow-hidden border-2 ${i === 0 ? 'border-forest active' : 'border-transparent'} opacity-${i === 0 ? 100 : 60} flex-shrink-0"
+             onclick="switchPhoto('${room.ID}', '${p}', this)">
+       <img src="${p}" alt="" class="w-full h-full object-cover" />
+     </button>`
+      ).join('');
+
+      return `
+    <div class="room-card bg-white rounded-3xl overflow-hidden shadow-md border border-gray-100 animate-fade-in" data-room-id="${room.ID}">
+      <!-- Галерея -->
+      <div class="relative h-56 overflow-hidden group cursor-pointer" onclick="openGallery('${mainPhoto}')">
+        <img id="main-photo-${room.ID}" src="${mainPhoto}" alt="Номер ${room['Номер']}"
+             class="gallery-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+
+        <!-- Бейдж доступности -->
+        <div class="absolute top-4 right-4">
+          ${room.isAvailable
+          ? `<span class="bg-green-500 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-lg">✓ Свободен</span>`
+          : `<span class="bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-lg">✗ Занят</span>`
+        }
+        </div>
+
+        <!-- Номер -->
+        <div class="absolute bottom-4 left-4">
+          <span class="bg-white/20 backdrop-blur-md text-white text-xs font-semibold px-3 py-1 rounded-full border border-white/30">
+            Номер ${room['Номер']}
+          </span>
+        </div>
+
+        <!-- Иконка открытия галереи -->
+        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+          <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30">
+            <i data-lucide="zoom-in" class="w-5 h-5 text-white"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Миниатюры -->
+      ${photos.length > 1 ? `
+      <div class="flex gap-2 px-4 pt-3">
+        ${thumbs}
+        ${photos.length > 4 ? `<div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center text-xs text-stone font-semibold">+${photos.length - 4}</div>` : ''}
+      </div>` : ''}
+
+      <!-- Контент карточки -->
+      <div class="p-5">
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <h3 class="font-display text-xl font-bold text-gray-800 mb-1">Номер ${room['Номер']}</h3>
+            <p class="text-xs text-stone">${room['Кол-во комнат']} комн.</p>
+          </div>
+          <div class="text-right">
+            <div class="font-bold text-forest text-xl">${price.toLocaleString('ru')} ₸</div>
+            <div class="text-xs text-stone">/ сутки</div>
+          </div>
+        </div>
+
+        <p class="text-gray-500 text-sm leading-relaxed mb-4 line-clamp-2">${room['Описание'] || ''}</p>
+
+        <!-- Удобства -->
+        <div class="flex flex-wrap gap-2 mb-5">
+          ${amenities.slice(0, 5).map(a =>
+          `<span class="inline-flex items-center gap-1 bg-cream text-stone text-xs px-3 py-1 rounded-full border border-stone/20">
+               <i data-lucide="${amenityIcons[a] || 'check'}" class="w-3 h-3"></i> ${a}
+             </span>`
+        ).join('')}
+          ${amenities.length > 5 ? `<span class="text-xs text-stone">+${amenities.length - 5}</span>` : ''}
+        </div>
+
+        <!-- Итого за выбранный период -->
+        ${nights > 0 ? `
+        <div class="bg-forest/5 rounded-xl p-3 mb-4 flex justify-between text-sm">
+          <span class="text-stone">${nights} ночей</span>
+          <span class="font-bold text-forest">${total.toLocaleString('ru')} ₸</span>
+        </div>` : ''}
+
+        <!-- Кнопка бронирования -->
+        <button
+          onclick="openBookingModal('${encodeURIComponent(JSON.stringify(room))}')"
+          class="btn-primary w-full text-white py-3 rounded-xl font-semibold text-sm"
+          ${room.isAvailable ? '' : 'disabled'}
+        >
+          ${room.isAvailable ? 'Забронировать' : 'Занят на эти даты'}
+        </button>
+      </div>
+    </div>
+  `;
+    }
+
+    // ============================================================
+    //  ПОИСК / ФИЛЬТРАЦИЯ
+    // ============================================================
+    function searchRooms() {
+      if (!checkInDate || !checkOutDate) {
+        // Если даты не выбраны — скроллим к секции номеров
+        document.getElementById('rooms').scrollIntoView({ behavior: 'smooth' });
+        loadRooms();
+        return;
+      }
+      document.getElementById('rooms').scrollIntoView({ behavior: 'smooth' });
+      loadRooms(checkInDate, checkOutDate);
+    }
+
+    function clearDates() {
+      checkInDate = null;
+      checkOutDate = null;
+      document.querySelectorAll('.flatpickr-input').forEach(el => {
+        el._flatpickr && el._flatpickr.clear();
+      });
+      loadRooms();
+    }
+
+    function getNights() {
+      if (!checkInDate || !checkOutDate) return 0;
+      const diff = new Date(checkOutDate) - new Date(checkInDate);
+      return Math.max(0, Math.round(diff / 86400000));
+    }
+
+    // ============================================================
+    //  ГАЛЕРЕЯ
+    // ============================================================
+    function switchPhoto(roomId, photoUrl, thumbBtn) {
+      const mainImg = document.getElementById(`main-photo-${roomId}`);
+      if (mainImg) {
+        mainImg.style.opacity = '0';
+        setTimeout(() => {
+          mainImg.src = photoUrl;
+          mainImg.style.opacity = '1';
+        }, 200);
+      }
+      // Снимаем active со всех, ставим на нажатый
+      const card = thumbBtn.closest('[data-room-id]');
+      card.querySelectorAll('.thumb-btn').forEach(b => {
+        b.classList.remove('active');
+        b.style.opacity = '0.6';
+        b.style.borderColor = 'transparent';
+      });
+      thumbBtn.classList.add('active');
+      thumbBtn.style.opacity = '1';
+      thumbBtn.style.borderColor = '#2D5016';
+    }
+
+    function openGallery(imgUrl) {
+      document.getElementById('gallery-full-img').src = imgUrl;
+      const modal = document.getElementById('gallery-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGallery() {
+      const modal = document.getElementById('gallery-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Закрытие галереи по клику на фон
+    document.getElementById('gallery-modal').addEventListener('click', function (e) {
+      if (e.target === this) closeGallery();
+    });
+
+    // ============================================================
+    //  МОДАЛЬНОЕ ОКНО БРОНИРОВАНИЯ
+    // ============================================================
+    function openBookingModal(roomJson) {
+      selectedRoom = JSON.parse(decodeURIComponent(roomJson));
+
+      const price = Number(selectedRoom['Цена']) || 0;
+      const nights = getNights();
+
+      document.getElementById('modal-room-info').textContent = `Номер ${selectedRoom['Номер']}`;
+      document.getElementById('modal-checkin').textContent = checkInDate || '—';
+      document.getElementById('modal-checkout').textContent = checkOutDate || '—';
+      document.getElementById('modal-total').textContent =
+        nights > 0
+          ? `${(price * nights).toLocaleString('ru')} ₸ (${nights} ночей)`
+          : `${price.toLocaleString('ru')} ₸ / сутки`;
+
+      const modal = document.getElementById('booking-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      document.getElementById('booking-modal').classList.add('hidden');
+      document.getElementById('booking-modal').classList.remove('flex');
+      document.getElementById('booking-form').reset();
+    }
+
+    // Закрытие по клику на оверлей
+    document.getElementById('booking-modal').addEventListener('click', function (e) {
+      if (e.target === this) closeModal();
+    });
+
+    // ============================================================
+    //  ОТПРАВКА БРОНИ
+    // ============================================================
+    let isSubmitting = false;  // Защита от двойного нажатия
+
+    async function submitBooking(e) {
+      e.preventDefault();
+
+      // Защита от двойной отправки
+      if (isSubmitting) return;
+      isSubmitting = true;
+
+      const name = document.getElementById('guest-name').value.trim();
+      const phone = document.getElementById('guest-phone').value.trim();
+      const btn = document.getElementById('submit-btn');
+
+      if (!name || !phone) { isSubmitting = false; return; }
+
+      // Ключ для проверки в рамках сессии (номер + даты + телефон)
+      const sessionKey = `booked_${selectedRoom.ID}_${checkInDate}_${checkOutDate}_${phone}`;
+      if (sessionStorage.getItem(sessionKey)) {
+        // Уже отправляли — сразу открываем WhatsApp без повторной записи
+        openWhatsApp(name);
+        isSubmitting = false;
+        return;
+      }
+
+      // Блокируем кнопку
+      btn.disabled = true;
+      btn.textContent = 'Отправка...';
+
+      const bookingData = {
+        'ID номера': selectedRoom.ID,
+        'Имя клиента': name,
+        'Телефон': phone,
+        'Дата заезда': checkInDate || '',
+        'Дата выезда': checkOutDate || '',
+      };
+
+      try {
+        await fetch(GAS_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: JSON.stringify({ action: 'addBooking', data: bookingData })
+        });
+        // Запоминаем что эта заявка уже отправлена
+        sessionStorage.setItem(sessionKey, '1');
+      } catch (err) {
+        console.warn('GAS (no-cors, ожидаемое):', err);
+      }
+
+      // Показываем успешное состояние внутри модалки
+      showBookingSuccess(name);
+      isSubmitting = false;
+    }
+
+    /**
+     * Показывает сообщение об успешном бронировании внутри модалки
+     * и предлагает перейти в WhatsApp.
+     */
+    function showBookingSuccess(name) {
+      const form = document.getElementById('booking-form');
+      form.innerHTML = `
+        <div class="text-center py-4">
+          <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <h4 class="font-display text-xl font-bold text-gray-800 mb-2">Заявка отправлена!</h4>
+          <p class="text-gray-500 text-sm mb-6 leading-relaxed">
+            Ваша заявка на <strong>номер ${selectedRoom['Номер']}</strong> зарегистрирована.<br />
+            Нажмите кнопку ниже — напишите нам в WhatsApp и мы подтвердим бронь.
+          </p>
+          <button onclick="openWhatsApp('${name}')"
+                  class="btn-primary w-full text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-3 mb-3">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+            Написать в WhatsApp
+          </button>
+          <button onclick="closeModal()" class="w-full py-2 text-sm text-stone hover:text-forest transition-colors">
+            Закрыть
+          </button>
+        </div>
+      `;
+    }
+
+    function openWhatsApp(name) {
+      const text = encodeURIComponent(
+        `Здравствуйте, я оставил заявку на бронь номера ${selectedRoom['Номер']}` +
+        ` с ${checkInDate || '—'} по ${checkOutDate || '—'}.` +
+        ` Мое имя ${name}.`
+      );
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank');
+    }
+
+    // ============================================================
+    //  ЯЗЫК (RU / KZ)
+    // ============================================================
+    const TRANSLATIONS = {
+      ru: {
+        nav_rooms: 'Номера', nav_calendar: 'Календарь', nav_faq: 'FAQ', nav_contacts: 'Контакты',
+        cal_label: 'Занятость', cal_title: 'Календарь доступности',
+        cal_desc: 'Зелёный — свободно, красный — занято',
+        cal_free: 'Свободно', cal_busy: 'Занято',
+        faq_title: 'Частые вопросы',
+      },
+      kz: {
+        nav_rooms: 'Бөлмелер', nav_calendar: 'Күнтізбе', nav_faq: 'FAQ', nav_contacts: 'Байланыс',
+        cal_label: 'Бостық', cal_title: 'Қолжетімділік күнтізбесі',
+        cal_desc: 'Жасыл — бос, қызыл — бронь',
+        cal_free: 'Бос', cal_busy: 'Бронь',
+        faq_title: 'Жиі қойылатын сұрақтар',
+      }
+    };
+
+    let currentLang = 'ru';
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById('lang-ru').classList.toggle('active', lang === 'ru');
+      document.getElementById('lang-kz').classList.toggle('active', lang === 'kz');
+      const t = TRANSLATIONS[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      renderFAQ(); // перерисовать FAQ на нужном языке
+    }
+
+    // ============================================================
+    //  FAQ АККОРДЕОН
+    // ============================================================
+    const FAQ_DATA = {
+      ru: [
+        { q: 'Как забронировать номер?', a: 'Выберите даты, нажмите «Забронировать» на карточке номера, заполните форму. После этого мы свяжемся с вами в WhatsApp для подтверждения.' },
+        { q: 'Можно ли приехать с детьми?', a: 'Да, мы рады гостям с детьми. Уточните при бронировании — подберём подходящий номер.' },
+        { q: 'Есть ли парковка?', a: 'Да, бесплатная парковка для гостей на территории курорта.' },
+        { q: 'Включено ли питание?', a: 'Питание не включено в стоимость номера, но на территории есть столовая. Подробности уточняйте у администратора.' },
+        { q: 'Когда нужно оплатить?', a: 'Предоплата 50% при бронировании, остаток — при заезде. Принимаем Kaspi Pay.' },
+        { q: 'До какого времени можно выехать?', a: 'Расчётный час — 12:00. Поздний выезд по договорённости с администрацией.' },
+        { q: 'Есть ли Wi-Fi?', a: 'Да, бесплатный Wi-Fi на всей территории курорта.' },
+        { q: 'Можно ли с животными?', a: 'К сожалению, мы не принимаем гостей с животными.' },
+      ],
+      kz: [
+        { q: 'Бөлмені қалай брондауға болады?', a: 'Күндерді таңдап, «Брондау» батырмасын басыңыз, форманы толтырыңыз. Одан кейін WhatsApp арқылы хабарласамыз.' },
+        { q: 'Балалармен келуге бола ма?', a: 'Иә, балалармен келетін қонақтарды қуанышпен қабылдаймыз.' },
+        { q: 'Тұрақ бар ма?', a: 'Иә, курорт аумағында тегін тұрақ бар.' },
+        { q: 'Тамақ кіре ме?', a: 'Тамақ бөлме бағасына кірмейді, бірақ аумақта асхана бар.' },
+        { q: 'Қашан төлеу керек?', a: 'Брондау кезінде 50% аванс, қалғаны — тіркелу кезінде.' },
+        { q: 'Wi-Fi бар ма?', a: 'Иә, курорттың барлық аумағында тегін Wi-Fi бар.' },
+        { q: 'Жануарлармен келуге бола ма?', a: 'Кешіріңіз, жануарлармен қонақтарды қабылдамаймыз.' },
+        { q: 'Шығу уақыты қандай?', a: 'Есептік сағат — 12:00. Кеш шығу — әкімшілікпен келісу бойынша.' },
+      ]
+    };
+
+    function renderFAQ() {
+      const list = document.getElementById('faq-list');
+      if (!list) return;
+      const items = FAQ_DATA[currentLang];
+      list.innerHTML = items.map((item, i) => `
+        <div class="faq-item">
+          <button class="w-full flex items-center justify-between px-6 py-5 text-left hover:bg-cream transition-colors"
+                  onclick="toggleFAQ(${i})">
+            <span class="font-medium text-gray-800 text-sm pr-4">${item.q}</span>
+            <span id="faq-icon-${i}" class="faq-icon text-forest text-xl flex-shrink-0">+</span>
+          </button>
+          <div id="faq-ans-${i}" class="faq-answer px-6 text-gray-500 text-sm leading-relaxed">
+            <div class="pb-5">${item.a}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleFAQ(i) {
+      const ans  = document.getElementById(`faq-ans-${i}`);
+      const icon = document.getElementById(`faq-icon-${i}`);
+      const isOpen = ans.classList.contains('open');
+      // Закрыть все
+      document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+      document.querySelectorAll('.faq-icon').forEach(ic => { ic.classList.remove('open'); ic.textContent = '+'; });
+      if (!isOpen) {
+        ans.classList.add('open');
+        icon.classList.add('open');
+        icon.textContent = '+';
+      }
+    }
+
+    // ============================================================
+    //  КАЛЕНДАРЬ ЗАНЯТОСТИ
+    // ============================================================
+    let calYear  = new Date().getFullYear();
+    let calMonth = new Date().getMonth(); // 0-based
+    let calRoomId = null;
+    let calBookings = [];
+    let calRooms = [];
+
+    async function initCalendar() {
+      try {
+        const [rRes, bRes] = await Promise.all([
+          fetch(`${GAS_URL}?action=getRooms`),
+          fetch(`${GAS_URL}?action=getBookings`)
+        ]);
+        const rData = await rRes.json();
+        const bData = await bRes.json();
+        calRooms    = rData.data || [];
+        calBookings = bData.data || [];
+      } catch {
+        calRooms = []; calBookings = [];
+      }
+
+      // Кнопки выбора номера
+      const tabs = document.getElementById('cal-room-tabs');
+      if (tabs && calRooms.length) {
+        calRoomId = calRooms[0].ID;
+        tabs.innerHTML = calRooms.map(r => `
+          <button id="cal-tab-${r.ID}"
+            onclick="selectCalRoom('${r.ID}')"
+            class="${r.ID === calRoomId ? 'bg-forest text-white' : 'bg-white text-gray-600 border border-gray-200'}
+                   text-xs font-semibold px-4 py-2 rounded-xl transition-all hover:border-forest">
+            № ${r['Номер']}
+          </button>
+        `).join('');
+      }
+      renderCalendar();
+      lucide.createIcons();
+    }
+
+    function selectCalRoom(id) {
+      calRoomId = id;
+      document.querySelectorAll('[id^="cal-tab-"]').forEach(b => {
+        const isActive = b.id === `cal-tab-${id}`;
+        b.className = (isActive ? 'bg-forest text-white' : 'bg-white text-gray-600 border border-gray-200') +
+          ' text-xs font-semibold px-4 py-2 rounded-xl transition-all hover:border-forest';
+      });
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const title = document.getElementById('cal-month-title');
+      const grid  = document.getElementById('cal-grid');
+      if (!title || !grid) return;
+
+      const months = ['Январь','Февраль','Март','Апрель','Май','Июнь',
+                      'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+      title.textContent = `${months[calMonth]} ${calYear}`;
+
+      const today = new Date().toISOString().split('T')[0];
+      const activeStatuses = ['заселен','бронь_предоплата','ожидает_предоплаты'];
+
+      // Собираем занятые даты для выбранного номера
+      const bookedDates = new Set();
+      calBookings.filter(b => b['ID номера'] === calRoomId && activeStatuses.includes(b['Статус']))
+        .forEach(b => {
+          const ci = new Date(b['Дата заезда']);
+          const co = new Date(b['Дата выезда']);
+          for (let d = new Date(ci); d < co; d.setDate(d.getDate() + 1)) {
+            bookedDates.add(d.toISOString().split('T')[0]);
+          }
+        });
+
+      // Первый день месяца (0=вс → сдвигаем на пн)
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const shift    = (firstDay === 0) ? 6 : firstDay - 1;
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < shift; i++) html += `<div class="cal-day empty"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const isBooked = bookedDates.has(dateStr);
+        const isToday  = dateStr === today;
+        html += `<div class="cal-day ${isBooked ? 'booked' : 'free'}${isToday ? ' today' : ''}"
+                      title="${isBooked ? 'Занято' : 'Свободно'}">${d}</div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function calPrev() { if (calMonth === 0) { calMonth = 11; calYear--; } else calMonth--; renderCalendar(); }
+    function calNext() { if (calMonth === 11) { calMonth = 0; calYear++; } else calMonth++; renderCalendar(); }
+
+    // Запускаем календарь и FAQ при загрузке
+    document.addEventListener('DOMContentLoaded', () => {
+      renderFAQ();
+      initCalendar();
+    });
+  </script>
+</body>
+
+</html>
