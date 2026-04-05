@@ -233,6 +233,17 @@
     .cal-day.booked { background: #FEE2E2; color: #991B1B; cursor: pointer; }
     .cal-day.today  { border: 2px solid #2D5016; }
     .cal-day.empty  { background: transparent; }
+
+    /* Анимация встряхивания при ошибке */
+    @keyframes shake {
+      0%,100%{transform:translateX(0)}
+      20%{transform:translateX(-8px)}
+      40%{transform:translateX(8px)}
+      60%{transform:translateX(-5px)}
+      80%{transform:translateX(5px)}
+    }
+    .shake { animation: shake 0.45s ease; }
+    .input-error { border-color: #EF4444 !important; box-shadow: 0 0 0 3px rgba(239,68,68,0.15) !important; }
   </style>
 </head>
 
@@ -876,7 +887,9 @@
           class="btn-primary w-full text-white py-3 rounded-xl font-semibold text-sm"
           ${room.isAvailable ? '' : 'disabled'}
         >
-          ${room.isAvailable ? 'Забронировать' : 'Занят на эти даты'}
+          ${room.isAvailable
+            ? (checkInDate && checkOutDate ? 'Забронировать' : '📅 Выберите даты выше')
+            : 'Занят на эти даты'}
         </button>
       </div>
     </div>
@@ -887,14 +900,8 @@
     //  ПОИСК / ФИЛЬТРАЦИЯ
     // ============================================================
     function searchRooms() {
-      if (!checkInDate || !checkOutDate) {
-        // Если даты не выбраны — скроллим к секции номеров
-        document.getElementById('rooms').scrollIntoView({ behavior: 'smooth' });
-        loadRooms();
-        return;
-      }
       document.getElementById('rooms').scrollIntoView({ behavior: 'smooth' });
-      loadRooms(checkInDate, checkOutDate);
+      loadRooms(checkInDate || null, checkOutDate || null);
     }
 
     function clearDates() {
@@ -958,22 +965,57 @@
     //  МОДАЛЬНОЕ ОКНО БРОНИРОВАНИЯ
     // ============================================================
     function openBookingModal(roomJson) {
+      // Проверка дат перед открытием модалки
+      if (!checkInDate || !checkOutDate) {
+        // Визуально подсвечиваем поля дат
+        const ci = document.getElementById('rooms-checkin');
+        const co = document.getElementById('rooms-checkout');
+        [ci, co].forEach(el => {
+          el.classList.add('input-error', 'shake');
+          setTimeout(() => el.classList.remove('shake'), 500);
+          setTimeout(() => el.classList.remove('input-error'), 2500);
+        });
+        // Скроллим к фильтру дат
+        document.querySelector('#rooms .bg-white.rounded-2xl').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // Показываем подсказку
+        showDateAlert();
+        return;
+      }
+
       selectedRoom = JSON.parse(decodeURIComponent(roomJson));
 
       const price = Number(selectedRoom['Цена']) || 0;
       const nights = getNights();
+      const total = price * nights;
 
       document.getElementById('modal-room-info').textContent = `Номер ${selectedRoom['Номер']}`;
-      document.getElementById('modal-checkin').textContent = checkInDate || '—';
-      document.getElementById('modal-checkout').textContent = checkOutDate || '—';
+      document.getElementById('modal-checkin').textContent = formatDateRu(checkInDate);
+      document.getElementById('modal-checkout').textContent = formatDateRu(checkOutDate);
       document.getElementById('modal-total').textContent =
-        nights > 0
-          ? `${(price * nights).toLocaleString('ru')} ₸ (${nights} ночей)`
-          : `${price.toLocaleString('ru')} ₸ / сутки`;
+        `${total.toLocaleString('ru')} ₸ (${nights} ночей × ${price.toLocaleString('ru')} ₸)`;
 
       const modal = document.getElementById('booking-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    // Формат даты на русском
+    function formatDateRu(dateStr) {
+      if (!dateStr) return '—';
+      const d = new Date(dateStr);
+      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    // Всплывающуюся подсказку о датах
+    function showDateAlert() {
+      const existing = document.getElementById('date-alert');
+      if (existing) return; // Уже показывается
+      const alert = document.createElement('div');
+      alert.id = 'date-alert';
+      alert.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-[200] bg-red-500 text-white px-6 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2 animate-fade-in';
+      alert.innerHTML = '⚠️ Пожалуйста, выберите дату заезда и выезда!';
+      document.body.appendChild(alert);
+      setTimeout(() => alert.remove(), 3000);
     }
 
     function closeModal() {
@@ -1003,7 +1045,30 @@
       const phone = document.getElementById('guest-phone').value.trim();
       const btn = document.getElementById('submit-btn');
 
-      if (!name || !phone) { isSubmitting = false; return; }
+      // Проверка дат (дополнительная защита)
+      if (!checkInDate || !checkOutDate) {
+        isSubmitting = false;
+        showDateAlert();
+        closeModal();
+        return;
+      }
+
+      // Проверка имени
+      if (!name) {
+        document.getElementById('guest-name').classList.add('input-error', 'shake');
+        setTimeout(() => document.getElementById('guest-name').classList.remove('shake', 'input-error'), 2500);
+        isSubmitting = false;
+        return;
+      }
+
+      // Проверка телефона (минимум 10 цифр)
+      const phoneDigits = phone.replace(/\D/g, '');
+      if (!phone || phoneDigits.length < 10) {
+        document.getElementById('guest-phone').classList.add('input-error', 'shake');
+        setTimeout(() => document.getElementById('guest-phone').classList.remove('shake', 'input-error'), 2500);
+        isSubmitting = false;
+        return;
+      }
 
       // Ключ для проверки в рамках сессии (номер + даты + телефон)
       const sessionKey = `booked_${selectedRoom.ID}_${checkInDate}_${checkOutDate}_${phone}`;
